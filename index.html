@@ -148,6 +148,8 @@ textarea{width:100%;min-height:90px;background:var(--s2);color:var(--ink);border
 .lvtag{font-size:13px;color:var(--mut);margin-top:-6px}
 .hero .ph{position:absolute;inset:0;font-size:110px}
 .ed select{max-width:100%}
+.opts{display:grid;gap:10px}.opt{text-align:start;background:var(--s1);border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);font-family:inherit;font-size:16px;font-weight:500;line-height:1.35;cursor:pointer}.opt.on{border-color:var(--red)}.opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ver{margin:6px 0 0;font-size:13px;color:var(--mut)}
 img[data-z]{cursor:zoom-in}
 .mo{position:relative;background:#0d0d0d;border-radius:20px;overflow:hidden;aspect-ratio:4/5;width:100%;max-height:52vh;margin:0 auto}
 .mo.sm{max-height:40vh}
@@ -435,7 +437,7 @@ function famCard(f){const F=FAM[f],on=Math.min(4,S.level),e=how(F.v[on-1]);
 function guide(){
  const cu=Object.keys(S.custom);
  return `${bar()}<main class="wrap fade"><div class="sec"><h1>Exercises</h1><p class="mut" style="margin-top:6px">${Object.keys(FAM).length} moves covering every major muscle group. Each one has four versions, and the app gives you the one for your level.</p></div>
- <div class="sec"><h2>Warm-up, 2 minutes</h2><ul class="warm"><li><b>March in place</b>30 seconds, quietly</li><li><b>Arm circles</b>30 seconds, both directions</li><li><b>Hip circles</b>30 seconds</li><li><b>Band pull-aparts</b>30 seconds, light band</li></ul></div>
+ <div class="sec"><h2>Warm-up, 2½ minutes</h2><p class="mut" style="font-size:14px;margin:0 0 10px">It runs at the start of every workout, 30 seconds a move, and you can skip it.</p><ul class="warm">${WARM.map(w=>`<li><b>${w.n}</b>30 seconds</li>`).join('')}</ul></div>
  ${GROUPS.map(([g,t])=>`<div class="sec"><h2>${t}</h2><div class="grid">${Object.keys(FAM).filter(f=>FAM[f].g===g).map(famCard).join('')}</div></div>`).join('')}
  ${cu.length?`<div class="sec"><h2>Your own exercises</h2><div class="grid">${cu.map(id=>`<article class="card">${img(id)}<div class="in"><h3>${esc(name(id))}</h3><p class="mut">Added by you.</p></div></article>`).join('')}</div></div>`:''}
  <div class="sec"><h2>Band basics</h2><div class="tips">
@@ -451,7 +453,8 @@ function guide(){
 function sett(){
  const ew=S.ew%S.wk.length,W=S.wk[ew],others=[...Object.keys(FAM),...Object.keys(S.custom)].filter(id=>!W.items.some(p=>p.id===id));
  const verSel=(p,i)=>FAM[p.id]?`<select data-f="ver" data-i="${i}" aria-label="Version">${[0,1,2,3,4].map(k=>`<option value="${k}"${(p.ver|0)===k?' selected':''}>${k?'Level '+k+': '+esc(LIB[FAM[p.id].v[k-1]].t):'Match my level'}</option>`).join('')}</select>`:'';
- return `${bar()}<main class="wrap fade"><div class="sec"><h1>Settings</h1><p class="mut" style="margin-top:6px">Everything is saved on this phone only.</p></div>
+ return `${bar()}<main class="wrap fade"><div class="sec"><h1>Settings</h1><p class="mut" style="margin-top:6px">Everything is saved on this phone only.</p><p class="ver">Tension version ${APP_VER} · ${APP_DATE}</p></div>
+ <div class="sec"><h2>Level check</h2><p class="mut" style="font-size:14px;margin:0 0 10px">${S.ax&&S.ax.a?`Done on ${S.ax.d}. It suggested level ${S.ax.sug}, and you chose level ${S.ax.lv}.`:'Four quick questions about your activity, training history and any pain, to set a safe starting level.'}</p><button class="btn s g" data-a="chk">${S.ax&&S.ax.a?'Retake the level check':'Take the level check'}</button></div>
  <div class="sec"><h2>Level</h2><div class="grid">${LEVELS.map((l,i)=>`<div class="lv${S.level===i+1?' on':''}"><h3>${i+1}. ${l.n}</h3><p class="mut" style="font-size:14px;margin:6px 0 10px">${l.split} · ${l.s[0]} sets on big moves, ${l.s[1]} on the rest · ${l.lo}–${l.hi} reps · ${l.rest}s rest. ${l.tip}</p>${S.level===i+1?'<span class="tag">Current level</span>':`<button class="btn s g" data-a="lvl" data-v="${i+1}">Switch to this level</button>`}</div>`).join('')}</div>
   <p class="mut" style="font-size:13px;margin-top:8px">Switching level sets up that level's workouts, versions, days and rest. Your bands for each move and your own exercises stay, and you can fine-tune after.</p></div>
  <div class="sec"><h2>Training days</h2><div class="seg">${DAYS_ORDER.map(d=>`<button data-a="day" data-v="${d}" class="${S.days.includes(d)?'on':''}">${DAYN[d]}</button>`).join('')}</div>
@@ -498,7 +501,7 @@ function ses(){
  const top=`<div class="ptop"><button class="btn s g" data-a="cancel">${ask==='cancel'?'Tap again to discard':'Close'}</button><span class="clock" id="tt">${mmss((Date.now()-s.start)/1000)}</span><button class="btn s g" data-a="end">${ask==='end'?'Tap again to save':'Finish'}</button></div><div class="segs">${segs}</div>`;
  let b='';
  if(s.phase==='done'){const k=kcal(s.sum.dur);return `<main class="wrap pl fade"><div class="sec"><div class="kick">Workout saved</div><h1>Strong session.</h1></div><div class="sec tiles"><div class="tile r"><b>${mmss(s.sum.dur)}</b><span>time</span></div><div class="tile"><b>${s.sum.sets}</b><span>sets</span></div><div class="tile"><b>${k==null?'—':k}</b><span>kcal, est.</span></div></div>${k==null?'<p class="safe">Add your weight in Settings to see calories.</p>':''}<div class="sec"><button class="btn w" data-a="close">See progress</button></div></main>`}
- if(s.phase==='warm')b=`<div class="kick">Warm-up</div><h1>Get loose first</h1><ul class="warm" style="margin-top:14px"><li><b>March in place</b>quietly</li><li><b>Arm circles</b>both ways</li><li><b>Hip circles</b>slow</li><li><b>Pull-aparts</b>light band</li></ul>${ringH(s.warmEnd,120,'wt')}<button class="btn w" data-a="warmskip">I'm warm, start</button>`;
+ if(s.phase==='warm'){const k=s.warmI|0,W=WARM[k],nx=WARM[k+1];b=`<div class="kick">Warm-up · ${k+1} of ${WARM.length}</div><h1 style="margin:4px 0 6px">${W.n}</h1><p style="margin:0 0 6px">${W.d}</p>${ringH(s.warmEnd,WSTEP,'wt')}<div class="segs">${WARM.map((x,j)=>`<i class="${j<k?'d':j===k?'c':''}"></i>`).join('')}</div>${nx?`<p class="mut" style="font-size:14px;margin:4px 0 12px">Up next: ${nx.n}</p>`:'<p class="mut" style="font-size:14px;margin:4px 0 12px">Last one, then your first exercise.</p>'}<div class="row"><button class="btn g" data-a="warmnext" style="flex:1">${nx?'Next move':'Done'}</button><button class="btn" data-a="warmskip" style="flex:1">Skip warm-up</button></div>`}
  else if(s.phase==='rest'){const nx=s.items[s.i];b=`<div class="kick">Rest</div><h1>Breathe.</h1>${ringH(s.restEnd,s.restLen||S.rest,'rt')}<div class="next">${img(nx.id,'th')}<div><span class="mut" style="font-size:14px">Up next</span><b style="display:block">${esc(name(nx.id))}</b><span class="mut" style="font-size:14px">Set ${nx.sets.length+1} of ${nx.n} · ${nx.lo}–${nx.hi} reps</span></div></div><div class="row"><button class="btn g" data-a="rest15" style="flex:1">+15 s</button><button class="btn" data-a="restskip" style="flex:2">Skip rest</button></div>`}
  else if(s.phase==='setup'){const e=how(it.id),M=mot(it.id),k=s.items.indexOf(it)+1;b=`<div class="gs"><div class="kick">Exercise ${k} of ${s.items.length} · Get set</div><h1 style="margin:0 0 12px">${esc(name(it.id))}</h1>
   ${motion(it.id)}
@@ -530,9 +533,42 @@ function ringH(end,len,id){const r=(end-Date.now())/1000,C=2*Math.PI*54;
  return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="#1c1c1c" stroke-width="8" fill="none"/><circle id="${id}c" cx="60" cy="60" r="54" stroke="#e10600" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.max(0,r)/len)}"/></svg><div class="num" id="${id}">${mmss(r)}</div></div>`}
 
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',guide:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const APP_VER='4',APP_DATE='Dec 28, 2026';
+const WARM=[
+ {n:'March in place',d:'Lift your knees toward hip height and swing your arms. Easy pace, breathe normally.'},
+ {n:'Arm circles',d:'Arms out to the sides. Small circles forward, then backward, slowly getting bigger.'},
+ {n:'Hip circles',d:'Hands on your hips, feet apart. Draw slow circles with your hips, then switch direction.'},
+ {n:'Easy squats',d:'No band. Sit back slowly, only as deep as feels easy, then stand tall.'},
+ {n:'Band pull-aparts',d:'Lightest band, arms straight in front at chest height. Pull it apart to your chest, then let it back slowly.'}];
+const WSTEP=30;
+const CHKQ=[
+ {q:'How active are you these days?',o:['Mostly sitting, little exercise','Walks or light activity 1 to 2 days a week','Exercise 2 to 3 days a week','Train 4 or more days a week']},
+ {q:'Have you done strength training before?',o:['Never, or not in the last year','A few months, on and off','Regularly for 6 months or more','Regularly for 2 years or more']},
+ {q:'Right now, could you do 15 slow squats and 10 push-ups with good form? Push-ups on your knees count.',o:['Not yet','The squats yes, the push-ups are hard','Yes, both','Yes, and push-ups on my toes too']},
+ {q:'Any pain or limits at the moment?',o:['None','Some joint or back pain that comes and goes','A current injury, recent surgery, or a doctor told me to take it easy']}];
+function chkLevel(a){const sc=(a[0]|0)+(a[1]|0)+(a[2]|0);let lv=sc<=2?1:sc<=5?2:sc<=7?3:4;if((a[1]|0)<=1)lv=Math.min(lv,2);if((a[3]|0)>0)lv=1;return lv}
+function chkWhy(a){const w=[];
+ w.push(['You mostly sit at the moment','You do some light activity','You already exercise 2 to 3 days a week','You train 4 or more days a week'][a[0]|0]);
+ w.push(['strength training is new for you','you have some on-and-off strength training','you have 6 months or more of strength training','you have years of strength training'][a[1]|0]);
+ const t=a[3]|0;return w.join(', and ')+'.'+(t?' Because of the pain you mentioned, starting at level 1 keeps the load low while your body adjusts.':'')}
+function chk(){const c=S.chk;
+ if(c.q<CHKQ.length){const Q=CHKQ[c.q];return `<main class="wrap fade" style="padding-top:28px"><div class="kick">Level check · ${c.q+1} of ${CHKQ.length}</div><h1 style="margin:6px 0 16px">${Q.q}</h1>
+  <div class="opts">${Q.o.map((o,i)=>`<button class="opt${c.a[c.q]===i?' on':''}" data-a="ans" data-v="${i}">${o}</button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin-top:18px">${c.q?'<button class="btn s g" data-a="chkback">Back</button>':'<span></span>'}<button class="btn s g" data-a="chkskip">Skip for now</button></div>
+  ${c.q===0?'<p class="mut" style="font-size:14px;margin-top:14px">Four quick questions so your plan starts at a level that\u2019s safe for you. Your answers stay on this phone.</p>':''}</main>`}
+ const lv=chkLevel(c.a),L=LEVELS[lv-1],pain=(c.a[3]|0)>0;
+ return `<main class="wrap fade" style="padding-top:28px"><div class="kick">Your starting level</div><h1 style="margin:6px 0 4px">Level ${lv}: ${L.n}</h1>
+  <p style="margin:0 0 12px">${chkWhy(c.a)}</p>
+  <div class="lv on"><p class="mut" style="font-size:14px;margin:0">${L.split} · ${L.s[0]} sets on big moves, ${L.s[1]} on the rest · ${L.lo}–${L.hi} reps · ${L.rest}s rest. ${L.tip}</p></div>
+  ${pain?`<p class="safe">${(c.a[3]|0)>1?'With a current injury or recent surgery, check with your doctor before you start. ':''}Pick the easiest version of any move, go slowly, and stop any move that causes pain, not just effort.</p>`:''}
+  <button class="btn w" data-a="chkset" data-v="${lv}" style="margin-top:14px">Start at level ${lv}</button>
+  <p class="mut" style="font-size:14px;margin:16px 0 8px">Or choose a level yourself</p>
+  <div class="seg">${LEVELS.map((l,i)=>`<button data-a="chkset" data-v="${i+1}" class="${i+1===lv?'on':''}">${i+1}. ${l.n}</button>`).join('')}</div>
+  <button class="btn s g w" data-a="chkback" style="margin-top:14px">Change my answers</button></main>`}
 function render(){
  const app=document.getElementById('app'),nav=document.getElementById('nav');
  if(S.ses){app.innerHTML=ses();nav.style.display='none'}
+ else if(S.chk){app.innerHTML=chk();nav.style.display='none'}
  else{nav.style.display='';app.innerHTML=({home,guide,prog,set:sett}[S.tab]||home)();
   nav.innerHTML=[['home','Today'],['guide','Exercises'],['prog','Progress'],['set','Settings']].map(([k,v])=>`<button data-a="tab" data-v="${k}" class="${S.tab===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${v}</button>`).join('')}
  save();
@@ -540,7 +576,8 @@ function render(){
 
 function newSes(mode){const wi=S.nx%S.wk.length,w=S.wk[wi];
  const its=(mode==='tired'?w.items.slice(0,2):w.items).map(p=>({id:vid(p),f:p.id,n:mode==='tired'?1:p.sets,lo:p.lo,hi:p.hi,band:p.band,sets:[]}));
- return {start:Date.now(),mode,wi,wn:w.n,phase:mode==='tired'?(how(its[0].id)?'setup':'ex'):'warm',warmEnd:Date.now()+120000,i:0,count:0,restEnd:0,restLen:S.rest,items:its}}
+ return {start:Date.now(),mode,wi,wn:w.n,phase:'warm',warmI:0,warmEnd:Date.now()+WSTEP*1000,i:0,count:0,restEnd:0,restLen:S.rest,items:its}}
+function warmNext(){const s=S.ses;s.warmI=(s.warmI|0)+1;if(s.warmI>=WARM.length){goEx();return}s.warmEnd=Date.now()+WSTEP*1000}
 function goEx(){const s=S.ses,it=s.items[s.i];s.phase=it&&!it.sets.length&&how(it.id)?'setup':'ex'}
 function nextEx(){const s=S.ses;while(s.i<s.items.length&&s.items[s.i].sets.length>=s.items[s.i].n)s.i++;return s.i<s.items.length}
 function finish(){const s=S.ses,dur=Math.round((Date.now()-s.start)/1000),sets=s.items.reduce((a,x)=>a+x.sets.length,0);
@@ -561,6 +598,12 @@ function act(a,v,i){
   case 'ew':S.ew=+v;break;
   case 'start':S.ses=newSes(v);window.scrollTo(0,0);break;
   case 'warmskip':goEx();break;
+  case 'warmnext':warmNext();window.scrollTo(0,0);break;
+  case 'chk':S.chk={q:0,a:[]};window.scrollTo(0,0);break;
+  case 'ans':S.chk.a[S.chk.q]=+v;S.chk.q++;window.scrollTo(0,0);break;
+  case 'chkback':S.chk.q=Math.max(0,Math.min(S.chk.q,CHKQ.length)-1);break;
+  case 'chkskip':S.ax=S.ax||{d:ymd(new Date()),skip:1};S.chk=null;break;
+  case 'chkset':{const l=+v,a=S.chk.a.slice();if(l!==S.level)applyLv(l);S.ax={d:ymd(new Date()),a,sug:chkLevel(a),lv:l};S.chk=null;S.tab='home';window.scrollTo(0,0);break}
   case 'go':s.phase='ex';window.scrollTo(0,0);break;
   case 'guide':s.phase='setup';window.scrollTo(0,0);break;
   case 'plus':case 'minus':{const it=s.items[s.i];s.count=a==='plus'?s.count+1:Math.max(0,s.count-1);repUI(it);if(a==='plus'&&(s.count===it.lo||s.count===it.hi)){try{navigator.vibrate&&navigator.vibrate(s.count===it.hi?[90,60,90]:60)}catch(x){}if(s.count===it.hi)beep()}save();return}
@@ -622,11 +665,11 @@ setInterval(()=>{
  const s=S&&S.ses;if(!s||s.phase==='done')return;
  const tt=document.getElementById('tt');if(tt)tt.textContent=mmss((Date.now()-s.start)/1000);
  if(s.phase==='rest'&&tickRing('rt',s.restEnd,s.restLen||S.rest)<=0){goEx();beep();render()}
- if(s.phase==='warm'&&tickRing('wt',s.warmEnd,120)<=0){goEx();beep();render()}
+ if(s.phase==='warm'&&tickRing('wt',s.warmEnd,WSTEP)<=0){warmNext();beep();render()}
 },250);
 
 const h=window.claude&&window.claude.hot;
-function start(d){S=d&&d.v?migrate(Object.assign(def(),d)):load();h&&h.snapshot&&h.snapshot(()=>S);render()}
+function start(d){S=d&&d.v?migrate(Object.assign(def(),d)):load();if(!S.ax&&!S.ses&&!S.chk)S.chk={q:0,a:[]};h&&h.snapshot&&h.snapshot(()=>S);render()}
 if(h&&h.ready)h.ready(start);else start(null);
 }
 </script>
