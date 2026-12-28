@@ -346,7 +346,7 @@ const MOT={
  pallof:{p:'Standing, side-on to the anchor',a:'Hands at the middle of your chest, band tight.',b:'Press straight out and hold 2 s without letting the band turn you.',c:['Hips and shoulders face forward','Core tight','Feet shoulder-width, knees soft']},
  chop:{p:'Standing',a:'Arms up toward the anchor above one shoulder.',b:'Pull down and across to the opposite hip, turning your chest.',c:['Turn from your trunk, not just your arms','Arms stay nearly straight','Do both sides']}
 };
-const IMG2={};
+const IMG2={squat:'img/squat-s.jpg',row:'img/row-s.jpg',chest:'img/chest-s.jpg',press:'img/press-s.jpg',curl:'img/curl-s.jpg',bridge:'img/bridge-s.jpg',rdl:'img/rdl-s.jpg',tri:'img/tri-s.jpg',lunge:'img/lunge-s.jpg',abduct:'img/abduct-s.jpg',calf:'img/calf-s.jpg',lateral:'img/lateral-s.jpg',lat:'img/lat-s.jpg',rear:'img/rear-s.jpg',deadbug:'img/deadbug-s.jpg',pallof:'img/pallof-s.jpg',chop:'img/chop-s.jpg'};
 const mot=id=>MOT[fam(id)]||null;
 function motion(id,cls){const f=fam(id),A=IMG2[f],B=IMG[f],M=MOT[f],n=esc(name(id));
  const ph=B?`<img class="b" src="${B}" alt="${n}, ${A?'end':'start and end'} position" loading="lazy" data-z="${B}" data-n="${n}">`:`<div class="ph" aria-hidden="true">${esc(inits(name(id)))}</div>`;

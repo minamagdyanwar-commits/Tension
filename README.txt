@@ -6,4 +6,4 @@ To install it on your phone:
 3. Open the Pages link on your Android phone in Chrome, then menu > Add to home screen (or Install app).
 
 Workouts are saved on the phone, in that browser. History saved in the Claude version stays there and does not move over.
-The second (start/end) photo for each move is not included yet; when the files img/<move>-s.jpg exist, add them to IMG2 in index.html.
+Each move has two photos: img/<move>-s.jpg (start) and img/<move>.jpg (end). The app switches between them.
