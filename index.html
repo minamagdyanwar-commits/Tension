@@ -150,6 +150,34 @@ textarea{width:100%;min-height:90px;background:var(--s2);color:var(--ink);border
 .ed select{max-width:100%}
 .opts{display:grid;gap:10px}.opt{text-align:start;background:var(--s1);border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);font-family:inherit;font-size:16px;font-weight:500;line-height:1.35;cursor:pointer}.opt.on{border-color:var(--red)}.opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ver{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.sxl{display:grid;gap:10px;margin-top:18px}
+.sx{background:var(--s1);border-radius:16px;overflow:hidden}
+.sx>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px;cursor:pointer;min-height:56px}
+.sx>summary::-webkit-details-marker,.mvx>summary::-webkit-details-marker{display:none}
+.sx>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-inline-start:4px;flex:none;transition:transform .15s}
+.sx[open]>summary::after{transform:rotate(-135deg)}
+.sx>summary:focus-visible,.mvx>summary:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.st{font:italic 800 20px "Saira Condensed",sans-serif;text-transform:uppercase;flex:none}
+.sv{margin-inline-start:auto;color:var(--mut);font-size:14px;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sb{padding:0 16px 16px;display:grid;gap:10px;border-top:1px solid var(--s2);padding-top:14px}
+.sb .seg{margin-bottom:0}
+.lab{margin:0;font-weight:700;font-size:15px}
+.note2{margin:0;font-size:13px;color:var(--mut)}
+.fld{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fld select{max-width:62%}
+.lchk{display:grid;gap:8px;background:var(--s2);border-radius:12px;padding:12px}.lchk p{margin:0;font-size:14px}.lchk .btn{justify-self:start}
+.lvl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lvl li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--s2);border-radius:12px;padding:10px 12px;border:2px solid transparent}
+.lvl li.on{border-color:var(--red)}.lvl li div{display:grid}.lvl li span{font-size:13px;color:var(--mut)}
+.mvl{display:grid;gap:6px}
+.mvx{background:var(--s2);border-radius:12px}
+.mvx>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer}
+.mvx>summary .th{width:44px;height:44px}
+.mt2{display:grid;min-width:0}.mt2 b{font-size:15px}.mt2 span{font-size:13px;color:var(--mut)}
+.mvb{display:grid;gap:10px;padding:4px 12px 12px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.bgrid label{display:flex;align-items:center;gap:8px}.bgrid span{width:22px;text-align:center;color:var(--mut);font-size:14px;flex:none}.bgrid input{flex:1;min-width:0}
+.about{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 8px}
 img[data-z]{cursor:zoom-in}
 .mo{position:relative;background:#0d0d0d;border-radius:20px;overflow:hidden;aspect-ratio:4/5;width:100%;max-height:52vh;margin:0 auto}
 .mo.sm{max-height:40vh}
@@ -450,32 +478,47 @@ function guide(){
   <div><b>Protect your face</b>Never let the band snap back. Return it slowly and keep your face out of its line. Store it away from sun and heat.</div>
  </div></div></main>`}
 
+const openSec=new Set();let openMove=-1;
+function sx(k,title,val,body){return `<details class="sx" data-k="${k}"${openSec.has(k)?' open':''}><summary><span class="st">${title}</span><span class="sv">${val}</span></summary><div class="sb">${body}</div></details>`}
 function sett(){
  const ew=S.ew%S.wk.length,W=S.wk[ew],others=[...Object.keys(FAM),...Object.keys(S.custom)].filter(id=>!W.items.some(p=>p.id===id));
  const verSel=(p,i)=>FAM[p.id]?`<select data-f="ver" data-i="${i}" aria-label="Version">${[0,1,2,3,4].map(k=>`<option value="${k}"${(p.ver|0)===k?' selected':''}>${k?'Level '+k+': '+esc(LIB[FAM[p.id].v[k-1]].t):'Match my level'}</option>`).join('')}</select>`:'';
- return `${bar()}<main class="wrap fade"><div class="sec"><h1>Settings</h1><p class="mut" style="margin-top:6px">Everything is saved on this phone only.</p><p class="ver">Tension version ${APP_VER} · ${APP_DATE}</p></div>
- <div class="sec"><h2>Level check</h2><p class="mut" style="font-size:14px;margin:0 0 10px">${S.ax&&S.ax.a?`Done on ${S.ax.d}. It suggested level ${S.ax.sug}, and you chose level ${S.ax.lv}.`:'Four quick questions about your activity, training history and any pain, to set a safe starting level.'}</p><button class="btn s g" data-a="chk">${S.ax&&S.ax.a?'Retake the level check':'Take the level check'}</button></div>
- <div class="sec"><h2>Level</h2><div class="grid">${LEVELS.map((l,i)=>`<div class="lv${S.level===i+1?' on':''}"><h3>${i+1}. ${l.n}</h3><p class="mut" style="font-size:14px;margin:6px 0 10px">${l.split} · ${l.s[0]} sets on big moves, ${l.s[1]} on the rest · ${l.lo}–${l.hi} reps · ${l.rest}s rest. ${l.tip}</p>${S.level===i+1?'<span class="tag">Current level</span>':`<button class="btn s g" data-a="lvl" data-v="${i+1}">Switch to this level</button>`}</div>`).join('')}</div>
-  <p class="mut" style="font-size:13px;margin-top:8px">Switching level sets up that level's workouts, versions, days and rest. Your bands for each move and your own exercises stay, and you can fine-tune after.</p></div>
- <div class="sec"><h2>Training days</h2><div class="seg">${DAYS_ORDER.map(d=>`<button data-a="day" data-v="${d}" class="${S.days.includes(d)?'on':''}">${DAYN[d]}</button>`).join('')}</div>
-  <p class="mut" style="font-size:13px;margin:0">Workouts go in turn on these days. Miss one and the next session picks up where you left off.</p></div>
- <div class="sec"><h2>Rest and body weight</h2><div class="box">
-  <label class="row" style="justify-content:space-between">Rest between sets <select data-f="rest">${[20,30,40,45,60,90].map(v=>`<option value="${v}"${S.rest==v?' selected':''}>${v} seconds</option>`).join('')}</select></label>
-  <label class="row" style="justify-content:space-between">Body weight (kg) <input type="number" inputmode="decimal" min="30" max="250" data-f="w" value="${S.w||''}" style="width:6em"></label></div></div>
- <div class="sec"><h2>Workouts</h2><div class="seg">${S.wk.map((x,j)=>`<button data-a="ew" data-v="${j}" class="${j===ew?'on':''}">${esc(x.n)}</button>`).join('')}</div>
-  <div class="box">${W.items.map((p,i)=>`<div class="ed"><div class="row" style="justify-content:space-between"><span class="row">${img(vid(p),'th')}<b>${esc(name(vid(p)))}</b></span><span class="row"><button class="btn s g" data-a="mv" data-i="${i}" data-v="-1" aria-label="Move up">Up</button><button class="btn s g" data-a="mv" data-i="${i}" data-v="1" aria-label="Move down">Down</button><button class="btn s x" data-a="rm" data-i="${i}">${ask==='rm'+i?'Tap again':'Remove'}</button></span></div>
-  <div class="row"><span class="mut">Sets</span><button class="btn s g" data-a="sets" data-i="${i}" data-v="-1" aria-label="Fewer sets">−</button><b>${p.sets}</b><button class="btn s g" data-a="sets" data-i="${i}" data-v="1" aria-label="More sets">+</button>
+ const L=LEVELS[S.level-1],days=DAYS_ORDER.filter(d=>S.days.includes(d)).map(d=>DAYN[d]).join(', ')||'None';
+ const level=`<div class="lchk"><p class="mut">${S.ax&&S.ax.a?`Level check done on ${S.ax.d}. It suggested level ${S.ax.sug}, and you chose level ${S.ax.lv}.`:'Four quick questions about your activity, training history and any pain, to set a safe starting level.'}</p><button class="btn s g" data-a="chk">${S.ax&&S.ax.a?'Retake the level check':'Take the level check'}</button></div>
+  <ul class="lvl">${LEVELS.map((l,i)=>`<li class="${S.level===i+1?'on':''}"><div><b>${i+1}. ${l.n}</b><span>${l.split} · ${l.lo}–${l.hi} reps · ${l.rest}s rest</span></div>${S.level===i+1?'<span class="tag">Current</span>':`<button class="btn s g" data-a="lvl" data-v="${i+1}">Switch</button>`}</li>`).join('')}</ul>
+  <p class="note2">${L.tip} Switching level keeps your bands for each move and your own exercises.</p>`;
+ const sched=`<p class="lab">Training days</p><div class="seg">${DAYS_ORDER.map(d=>`<button data-a="day" data-v="${d}" class="${S.days.includes(d)?'on':''}">${DAYN[d]}</button>`).join('')}</div>
+  <p class="note2">Workouts go in turn on these days. Miss one and the next session picks up where you left off.</p>
+  <label class="fld">Rest between sets <select data-f="rest">${[20,30,40,45,60,90].map(v=>`<option value="${v}"${S.rest==v?' selected':''}>${v} seconds</option>`).join('')}</select></label>
+  <p class="note2">Every workout starts with a ${Math.round(WARM.length*WSTEP/30)/2}-minute guided warm-up, which you can skip.</p>`;
+ const moves=W.items.map((p,i)=>`<details class="mvx" data-m="${i}"${openMove===i?' open':''}><summary>${img(vid(p),'th')}<span class="mt2"><b>${esc(name(vid(p)))}</b><span>${p.sets} × ${p.lo}–${p.hi} · ${esc(S.bands[p.band]||'')}</span></span></summary>
+  <div class="mvb"><div class="row"><span class="mut">Sets</span><button class="btn s g" data-a="sets" data-i="${i}" data-v="-1" aria-label="Fewer sets">−</button><b>${p.sets}</b><button class="btn s g" data-a="sets" data-i="${i}" data-v="1" aria-label="More sets">+</button>
   <span class="mut" style="margin-inline-start:8px">Reps</span><input type="number" min="1" max="50" data-f="lo" data-i="${i}" value="${p.lo}" aria-label="Minimum reps">–<input type="number" min="1" max="50" data-f="hi" data-i="${i}" value="${p.hi}" aria-label="Maximum reps"></div>
-  <div class="row"><span class="mut">Band</span>${bandSel(p.band,'pband',i)}${verSel(p,i)?`<span class="mut">Version</span>${verSel(p,i)}`:''}</div></div>`).join('')}</div>
-  ${others.length?`<div class="row" style="margin-top:12px"><select id="addsel" aria-label="Exercise to add" style="flex:1 1 180px">${others.map(id=>`<option value="${id}">${esc(FAM[id]?LIB[FAM[id].v[0]].t+' ('+FAM[id].m.toLowerCase()+')':name(id))}</option>`).join('')}</select><button class="btn s" data-a="add">Add to ${esc(W.n)}</button></div>`:''}
+  <label class="fld">Band ${bandSel(p.band,'pband',i)}</label>${verSel(p,i)?`<label class="fld">Version ${verSel(p,i)}</label>`:''}
+  <div class="row"><button class="btn s g" data-a="mv" data-i="${i}" data-v="-1">Move up</button><button class="btn s g" data-a="mv" data-i="${i}" data-v="1">Move down</button><button class="btn s x" data-a="rm" data-i="${i}">${ask==='rm'+i?'Tap again':'Remove'}</button></div></div></details>`).join('');
+ const wk=`<div class="seg">${S.wk.map((x,j)=>`<button data-a="ew" data-v="${j}" class="${j===ew?'on':''}">${esc(x.n)}</button>`).join('')}</div>
+  <p class="note2">${esc(W.n)}: ${W.items.length} moves, about ${est(W)} minutes. Tap a move to change it.</p>
+  <div class="mvl">${moves}</div>
+  <p class="lab" style="margin-top:14px">Add a move to ${esc(W.n)}</p>
+  ${others.length?`<div class="row"><select id="addsel" aria-label="Exercise to add" style="flex:1 1 180px">${others.map(id=>`<option value="${id}">${esc(FAM[id]?LIB[FAM[id].v[0]].t+' ('+FAM[id].m.toLowerCase()+')':name(id))}</option>`).join('')}</select><button class="btn s" data-a="add">Add</button></div>`:''}
   <div class="row" style="margin-top:8px"><input id="cname" placeholder="Name of your own exercise" maxlength="40" style="flex:1 1 180px"><button class="btn s g" data-a="addc">Add your own</button></div>
-  <p class="mut" style="font-size:13px;margin-top:6px">${esc(W.n)}: about ${est(W)} minutes.</p>
-  <button class="btn s x" data-a="rebuild" style="margin-top:4px">${ask==='rebuild'?'Tap again to reset all workouts':'Reset workouts to level '+S.level+' default'}</button></div>
- <div class="sec"><h2>Your bands</h2><p class="mut" style="font-size:14px">Order them lightest to heaviest and name each by colour.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px">${S.bands.map((b,i)=>`<input data-f="bn" data-i="${i}" value="${esc(b)}" maxlength="24" aria-label="Band ${i+1} name">`).join('')}</div></div>
- <div class="sec"><h2>Backup</h2><p class="mut" style="font-size:14px">Your data lives on this phone. Copy a backup into a note and paste it back here to restore.</p>
+  <button class="btn s x" data-a="rebuild" style="margin-top:14px">${ask==='rebuild'?'Tap again to reset all workouts':'Reset workouts to level '+S.level+' default'}</button>`;
+ const bands=`<p class="note2" style="margin-top:0">Order them lightest to heaviest and name each by colour.</p><div class="bgrid">${S.bands.map((b,i)=>`<label><span>${i+1}</span><input data-f="bn" data-i="${i}" value="${esc(b)}" maxlength="24" aria-label="Band ${i+1} name"></label>`).join('')}</div>`;
+ const prof=`<label class="fld">Body weight (kg) <input type="number" inputmode="decimal" min="30" max="250" data-f="w" value="${S.w||''}" style="width:6em"></label><p class="note2">Used only to estimate calories burned.</p>`;
+ const data=`<p class="note2" style="margin-top:0">Your data lives on this phone. Copy a backup into a note, and paste it back here to restore.</p>
   <div class="row"><button class="btn s g" data-a="copy">Copy backup</button><button class="btn s g" data-a="restore">Restore from text</button></div>
   <textarea id="bk" placeholder="Paste a backup here" style="margin-top:8px"></textarea><p id="bkmsg" class="mut" style="font-size:14px"></p>
-  <button class="btn s x" data-a="reset" style="margin-top:6px">${ask==='reset'?'Tap again to erase everything':'Start over'}</button></div>
+  <button class="btn s x" data-a="reset" style="margin-top:6px">${ask==='reset'?'Tap again to erase everything':'Start over'}</button>`;
+ return `${bar()}<main class="wrap fade"><div class="sec"><h1>Settings</h1><p class="mut" style="margin-top:6px">Tap a section to open it.</p></div>
+ <div class="sxl">
+ ${sx('level','Level',`Level ${S.level}: ${L.n}`,level)}
+ ${sx('sched','Schedule',`${days} · ${S.rest}s rest`,sched)}
+ ${sx('wk','Workouts',`${S.wk.length} workouts`,wk)}
+ ${sx('bands','Bands',`${S.bands.length} bands`,bands)}
+ ${sx('prof','Profile',S.w?S.w+' kg':'Weight not set',prof)}
+ ${sx('data','Data and backup','On this phone',data)}
+ </div>
+ <p class="about">Tension version ${APP_VER} · ${APP_DATE}<br>Everything is saved on this phone only.</p>
  </main>`}
 function prog(){
  const W=weeks(8),t=S.days.length,tot=S.log.reduce((a,l)=>a+l.dur,0),tk=S.w>0?S.log.reduce((a,l)=>a+kcal(l.dur),0):null;
@@ -533,7 +576,7 @@ function ringH(end,len,id){const r=(end-Date.now())/1000,C=2*Math.PI*54;
  return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="#1c1c1c" stroke-width="8" fill="none"/><circle id="${id}c" cx="60" cy="60" r="54" stroke="#e10600" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.max(0,r)/len)}"/></svg><div class="num" id="${id}">${mmss(r)}</div></div>`}
 
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',guide:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-const APP_VER='4',APP_DATE='Dec 28, 2026';
+const APP_VER='5',APP_DATE='Dec 28, 2026';
 const WARM=[
  {n:'March in place',d:'Lift your knees toward hip height and swing your arms. Easy pace, breathe normally.'},
  {n:'Arm circles',d:'Arms out to the sides. Small circles forward, then backward, slowly getting bigger.'},
@@ -595,7 +638,7 @@ function act(a,v,i){
  switch(a){
   case 'tab':S.tab=v;window.scrollTo(0,0);break;
   case 'pick':S.nx=+v;break;
-  case 'ew':S.ew=+v;break;
+  case 'ew':S.ew=+v;openMove=-1;break;
   case 'start':S.ses=newSes(v);window.scrollTo(0,0);break;
   case 'warmskip':goEx();break;
   case 'warmnext':warmNext();window.scrollTo(0,0);break;
@@ -622,8 +665,8 @@ function act(a,v,i){
   case 'bandup':allItems().forEach(p=>p.band=Math.min(S.bands.length-1,p.band+1));break;
   case 'day':{const d=+v;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d];break}
   case 'sets':L[i].sets=Math.max(1,Math.min(8,L[i].sets+ +v));break;
-  case 'mv':{const j=i+ +v;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];break}
-  case 'rm':if(!two('rm'+i))return;if(L.length>1)L.splice(i,1);break;
+  case 'mv':{const j=i+ +v;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];if(openMove===i)openMove=j;break}
+  case 'rm':if(!two('rm'+i))return;if(L.length>1)L.splice(i,1);openMove=-1;break;
   case 'add':{const id=document.getElementById('addsel').value,l=LEVELS[S.level-1];L.push({id,sets:l.s[FAM[id]&&FAM[id].c?0:1],lo:l.lo,hi:l.hi,band:FAM[id]?FAM[id].b:1,ver:0});break}
   case 'addc':{const n=document.getElementById('cname').value.trim();if(!n)return;const id='c'+Date.now(),l=LEVELS[S.level-1];S.custom[id]={t:n};L.push({id,sets:l.s[1],lo:l.lo,hi:l.hi,band:1,ver:0});break}
   case 'copy':{const t=JSON.stringify(Object.assign({},S,{ses:null})),bk=document.getElementById('bk'),m=document.getElementById('bkmsg');bk.value=t;
@@ -648,6 +691,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  act(b.dataset.a,b.dataset.v,b.dataset.i==null?null:+b.dataset.i);
 });
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.k){d.open?openSec.add(d.dataset.k):openSec.delete(d.dataset.k)}else if(d.dataset.m!=null){if(d.open)openMove=+d.dataset.m;else if(openMove===+d.dataset.m)openMove=-1}},true);
 document.addEventListener('change',e=>{
  const f=e.target.dataset.f;if(!f)return;const i=+e.target.dataset.i,v=e.target.value,L=S.wk[S.ew%S.wk.length].items;
  if(f==='rest')S.rest=+v;
