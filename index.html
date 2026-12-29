@@ -177,6 +177,11 @@ textarea{width:100%;min-height:90px;background:var(--s2);color:var(--ink);border
 .mvb{display:grid;gap:10px;padding:4px 12px 12px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 .bgrid label{display:flex;align-items:center;gap:8px}.bgrid span{width:22px;text-align:center;color:var(--mut);font-size:14px;flex:none}.bgrid input{flex:1;min-width:0}
+.tap.go{box-shadow:0 0 0 4px var(--red),0 0 28px 6px rgba(225,6,0,.55);animation:glow 1.6s ease-in-out infinite}
+.tap.go small{color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.03em}
+@keyframes glow{50%{box-shadow:0 0 0 4px var(--red),0 0 40px 12px rgba(225,6,0,.75)}}
+@media (prefers-reduced-motion:reduce){.tap.go{animation:none}}
+.round.pzr{width:60px;height:60px;font-size:14px;font-weight:700;color:#fff;border:2px solid var(--red)}.round.pzr.rs{background:var(--red)}
 .btn.big{min-height:64px;font-size:20px}
 .pz{min-height:60px;font-size:19px;background:var(--s2);border:2px solid var(--red)}.pz.rs{background:var(--red)}
 .tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;background:var(--s2);border:0;border-radius:12px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}
@@ -188,7 +193,7 @@ textarea{width:100%;min-height:90px;background:var(--s2);color:var(--ink);border
 .about{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 8px}
 img[data-z]{cursor:zoom-in}
 .mo{position:relative;background:#0d0d0d;border-radius:20px;overflow:hidden;aspect-ratio:4/5;width:100%;max-height:52vh;margin:0 auto}
-.mo.sm{max-height:40vh}
+.mo.sm{max-height:30vh}
 .mo img,.mo .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .mo .ph{font-size:80px}
 .mo.two .a{animation:mA 3.2s infinite}
@@ -571,16 +576,15 @@ function ses(){
   <h3>Each rep</h3><ol style="padding-inline-start:20px;margin:0">${e.s.map(x=>`<li>${x}</li>`).join('')}</ol>
   ${M?`<h3>Keep good form</h3><ul class="cues">${M.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   <p class="bad" style="margin-top:12px"><b>Avoid:</b> ${e.x}</p>
-  <button class="btn w big" id="gob" data-a="go" style="margin-top:14px">I'm ready, start</button>
+  <button class="btn w big" id="gob" data-a="go" style="margin-top:14px">Go to set 1</button>
   <button class="btn s g w" data-a="skip" style="margin-top:6px">Skip this exercise</button></div>`}
  else{const e=how(it.id),M=mot(it.id),done=it.sets.reduce((a,x)=>a+x.r,0);b=`<div class="shot">${motion(it.id,'sm')}<div class="lab"><div class="kick" style="margin:0">${e?e.m:'Your exercise'}</div><h2 style="margin:0">${esc(name(it.id))}</h2></div></div>
   <div class="row" style="justify-content:space-between;margin-top:12px"><span><b>Set ${it.sets.length+1} of ${it.n}</b> <span class="mut">· target ${it.lo}–${it.hi}</span></span>${bandSel(it.band,'sband',0)}</div>
-  <div class="ctr"><button class="round" data-a="minus" aria-label="Remove a rep">−</button><button class="tap${s.count>=it.hi?' hit':''}" id="tapb" data-a="plus" aria-label="Count a rep" style="--p:${Math.min(100,s.count/it.hi*100)}"><b id="cnt">${s.count}</b><i>of ${it.hi}</i><small id="tapm">${s.count>=it.hi?'Target hit':'tap each rep'}</small></button><span style="width:52px"></span></div>
+  <div class="ctr"><button class="round" data-a="minus" aria-label="Remove a rep">−</button><button class="tap${s.count>=it.hi?' hit':''}${cfg().auto&&!s.armed?' go':''}" id="tapb" data-a="plus" aria-label="${cfg().auto&&!s.armed?'Start the set':'Count a rep'}" style="--p:${Math.min(100,s.count/it.hi*100)}"><b id="cnt">${s.count}</b><i>of ${it.hi}</i><small id="tapm">${cfg().auto&&!s.armed?'tap to start':s.count>=it.hi?'Target hit':'tap each rep'}</small></button>${cfg().auto&&s.armed?`<button class="round pzr${s.paused?' rs':''}" data-a="pause" aria-label="${s.paused?'Resume':'Pause'}">${s.paused?'Go':'Pause'}</button>`:'<span style="width:60px"></span>'}</div>
   <p class="rsum" id="rsum">${repSum(it)}</p>
   ${it.sets.length?`<div class="chips">${it.sets.map((x,j)=>`<span class="chip ok">Set ${j+1}: ${x.r} · ${esc(S.bands[x.b]||'')}</span>`).join('')}</div>`:''}
-  ${cfg().auto&&!s.armed?`<button class="btn w big" data-a="arm">Start set ${it.sets.length+1}</button>`:''}${cfg().auto&&s.armed?pzBtn(s):''}
   <button class="btn ${cfg().auto&&!s.armed?'g ':''}w" data-a="setdone" style="margin-top:8px">Complete set</button>
-  ${cfg().auto?`<p class="mut" style="font-size:13px;text-align:center;margin:6px 0 0">${s.armed?`The coach counts one rep every ${cfg().pace} seconds and ends the set at ${it.hi}. Tap the circle to add a rep.`:'Get into position. The coach counts once you press start.'}</p>`:`<p class="mut" style="font-size:13px;text-align:center;margin:6px 0 0">Not counting? It logs ${it.hi} reps.</p>`}
+  ${cfg().auto?`<p class="mut" style="font-size:13px;text-align:center;margin:6px 0 0">${s.armed?(s.paused?'Paused. Tap Go to carry on.':`The coach counts a rep every ${cfg().pace} seconds. Tap the circle on each rep to keep your own pace.`):'Get into position, then tap the circle to start.'}</p>`:`<p class="mut" style="font-size:13px;text-align:center;margin:6px 0 0">Not counting? It logs ${it.hi} reps.</p>`}
   ${e?`<button class="btn s g w" data-a="guide" style="margin-top:6px">Show setup and steps again</button><details><summary>Form tips</summary>${M?`<ul class="cues" style="margin-bottom:8px">${M.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${e.d?`<p style="margin:4px 0 8px"><b>This version:</b> ${e.d}</p>`:''}<div class="note">${e.an}</div><ol style="padding-inline-start:20px">${e.s.map(x=>`<li>${x}</li>`).join('')}</ol><p class="bad"><b>Avoid:</b> ${e.x}</p></details>`:''}
   <button class="btn s g w" data-a="skip" style="margin-top:6px">Skip this exercise</button>`}
  return `<main class="wrap pl">${top}<div class="fade">${b}</div></main>`}
@@ -594,7 +598,7 @@ function ringH(end,len,id){const r=(end-Date.now())/1000,C=2*Math.PI*54;
  return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="#1c1c1c" stroke-width="8" fill="none"/><circle id="${id}c" cx="60" cy="60" r="54" stroke="#e10600" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.max(0,r)/len)}"/></svg><div class="num" id="${id}">${mmss(r)}</div></div>`}
 
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',guide:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-const APP_VER='7',APP_DATE='Dec 29, 2026';
+const APP_VER='8',APP_DATE='Dec 29, 2026';
 const WARM=[
  {n:'March in place',d:'Lift your knees toward hip height and swing your arms. Easy pace, breathe normally.'},
  {n:'Arm circles',d:'Arms out to the sides. Small circles forward, then backward, slowly getting bigger.'},
@@ -644,12 +648,13 @@ const pzBtn=s=>`<button class="btn w pz${s.paused?' rs':''}" data-a="pause">${s.
 function coachKey(s){return s.phase+'|'+s.i+'|'+(s.items[s.i]?s.items[s.i].sets.length:0)+'|'+(s.warmI|0)}
 function coachEnter(s){const it=s.items[s.i],c=cfg();cMark={};cEntry=Date.now();
  if(s.phase==='warm'){const k=s.warmI|0,W=WARM[k];say((k?'':'Warm-up. ')+W.n+'. '+W.d+(s.wGo?'':' Press start when you\'re ready.'),1)}
- else if(s.phase==='setup'){const e=how(it.id),M=mot(it.id),k=s.items.indexOf(it)+1;say(`Exercise ${k} of ${s.items.length}. ${name(it.id)}. ${e?e.an:''} ${it.n} sets of ${it.lo} to ${it.hi}. Press start when you're ready.`,1)}
- else if(s.phase==='ex'){const n=it.sets.length;if(!c.auto)return;if(n&&c.hands){armSet(s);return}say(n?`Rest over. Press start for the ${ORD[n]||'next'} set.`:`Get into position for ${name(it.id)}. Press start when you're ready.`,1)}
+ else if(s.phase==='setup'){const e=how(it.id),M=mot(it.id),k=s.items.indexOf(it)+1;say(`Exercise ${k} of ${s.items.length}. ${name(it.id)}. ${e?e.an:''} ${it.n} sets of ${it.lo} to ${it.hi}.`,1)}
+ else if(s.phase==='ex'){const n=it.sets.length;if(!c.auto)return;if(n&&c.hands){armSet(s);return}say(n?`Rest over. Tap the circle for the ${ORD[n]||'next'} set.`:`Get into position for ${name(it.id)}. Tap the circle when you're ready.`,1)}
  else if(s.phase==='rest'){const p=s.lastIt,nx=s.items[s.i];let t;
   if(p&&p!==nx)t=`${name(p.id)} done. Take a breath. Next up, ${name(nx.id)}.`;else t=`${(ORD[(nx.sets.length||1)-1]||'That')} set done. Take a breath. Rest ${Math.round(s.restLen||S.rest)} seconds.`;
   say(t.charAt(0).toUpperCase()+t.slice(1),1)}
  else if(s.phase==='done')say('Workout complete. Great job.',1)}
+function finishSoon(s){if(cMark.fin)return;cMark.fin=1;setTimeout(()=>{if(S.ses===s&&s.phase==='ex'&&cMark.fin)act('setdone')},1400)}
 function armSet(s){const it=s.items[s.i],n=it.sets.length;s.armed=1;s.paused=0;s.lastAuto=0;s.repStart=Date.now()+2600;cMark.fin=0;say((n?`${ORD[n].charAt(0).toUpperCase()+ORD[n].slice(1)} set. `:`Set one of ${NUMW[it.n]||it.n}. `)+'Ready. Go.',1)}
 function pauseNow(s){if(s.paused)return;s.paused=1;s.pauseAt=Date.now();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
 function resumeNow(s){if(!s.paused)return;const d=Date.now()-s.pauseAt;s.paused=0;if(s.restEnd)s.restEnd+=d;if(s.warmEnd)s.warmEnd+=d;if(s.repStart)s.repStart+=d;say('Go.',1)}
@@ -658,7 +663,7 @@ function coachTick(s){const k=coachKey(s);if(k!==cKey){cKey=k;coachEnter(s)}
  if(s.phase==='rest'){const r=Math.ceil((s.restEnd-now)/1000);if(r===10&&!cMark.t10&&(s.restLen||S.rest)>15){cMark.t10=1;say('Ten seconds.')}if(r>=1&&r<=3&&!cMark['c'+r]){cMark['c'+r]=1;say(NUMW[r]+'.')}}
  if(s.phase==='ex'&&c.auto&&s.armed&&!s.paused&&s.repStart){const it=s.items[s.i],n=Math.max(0,Math.floor((now-s.repStart)/(c.pace*1000)));
   if(n>(s.lastAuto|0)){s.count+=n-(s.lastAuto|0);s.lastAuto=n;repUI(it);say(s.count<=20?NUMW[s.count]:String(s.count));save();
-   if(s.count>=it.hi&&!cMark.fin){cMark.fin=1;setTimeout(()=>{if(S.ses===s&&s.phase==='ex'&&cMark.fin)act('setdone')},1400)}}}}
+   if(s.count>=it.hi)finishSoon(s)}}}
 function render(){
  const app=document.getElementById('app'),nav=document.getElementById('nav');
  if(S.ses){app.innerHTML=ses();nav.style.display='none'}
@@ -703,9 +708,9 @@ function act(a,v,i){
   case 'chkback':S.chk.q=Math.max(0,Math.min(S.chk.q,CHKQ.length)-1);break;
   case 'chkskip':S.ax=S.ax||{d:ymd(new Date()),skip:1};S.chk=null;break;
   case 'chkset':{const l=+v,a=S.chk.a.slice();if(l!==S.level)applyLv(l);S.ax={d:ymd(new Date()),a,sug:chkLevel(a),lv:l};S.chk=null;S.tab='home';window.scrollTo(0,0);break}
-  case 'go':s.phase='ex';s.armed=0;cKey=coachKey(s);if(cfg().auto)armSet(s);window.scrollTo(0,0);break;
+  case 'go':s.phase='ex';s.armed=0;cKey=coachKey(s);say('Tap the circle when you\'re ready.',1);window.scrollTo(0,0);break;
   case 'guide':s.phase='setup';window.scrollTo(0,0);break;
-  case 'plus':case 'minus':{const it=s.items[s.i];s.count=a==='plus'?s.count+1:Math.max(0,s.count-1);repUI(it);if(a==='plus'&&(s.count===it.lo||s.count===it.hi)){try{navigator.vibrate&&navigator.vibrate(s.count===it.hi?[90,60,90]:60)}catch(x){}if(s.count===it.hi)beep()}save();return}
+  case 'plus':case 'minus':{const it=s.items[s.i];if(a==='plus'&&cfg().auto&&!s.armed&&s.phase==='ex'){armSet(s);break}if(a==='plus'&&s.paused)resumeNow(s);s.count=a==='plus'?s.count+1:Math.max(0,s.count-1);if(a==='plus'&&s.armed&&cfg().auto){s.repStart=Date.now();s.lastAuto=0;say(s.count<=20?NUMW[s.count]:String(s.count),1);if(s.count>=it.hi)finishSoon(s)}repUI(it);if(a==='minus'&&s.count<it.hi)cMark.fin=0;if(a==='plus'&&(s.count===it.lo||s.count===it.hi)){try{navigator.vibrate&&navigator.vibrate(s.count===it.hi?[90,60,90]:60)}catch(x){}if(s.count===it.hi)beep()}save();return}
   case 'setdone':{const it=s.items[s.i];cMark.fin=0;it.sets.push({r:s.count||it.hi,b:it.band});s.count=0;s.lastIt=it;s.repStart=0;
    if(!nextEx()){finish();break}s.phase='rest';s.restLen=S.rest;s.restEnd=Date.now()+S.rest*1000;window.scrollTo(0,0);break}
   case 'skip':s.items[s.i].n=s.items[s.i].sets.length;s.count=0;if(!nextEx()){finish();break}goEx();window.scrollTo(0,0);break;
