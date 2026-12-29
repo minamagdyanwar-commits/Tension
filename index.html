@@ -177,6 +177,12 @@ textarea{width:100%;min-height:90px;background:var(--s2);color:var(--ink);border
 .mvb{display:grid;gap:10px;padding:4px 12px 12px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 .bgrid label{display:flex;align-items:center;gap:8px}.bgrid span{width:22px;text-align:center;color:var(--mut);font-size:14px;flex:none}.bgrid input{flex:1;min-width:0}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;background:var(--s2);border:0;border-radius:12px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}
+.tgl span{display:grid;gap:2px}.tgl small{color:var(--mut);font-size:13px}
+.tgl i{flex:none;width:44px;height:26px;border-radius:13px;background:#444;position:relative;transition:background .15s}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.tgl.on i{background:var(--red)}.tgl.on i::after{transform:translateX(18px)}
+.tgl:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .about{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 8px}
 img[data-z]{cursor:zoom-in}
 .mo{position:relative;background:#0d0d0d;border-radius:20px;overflow:hidden;aspect-ratio:4/5;width:100%;max-height:52vh;margin:0 auto}
@@ -408,7 +414,7 @@ function migrate(d){d.bands=(d.bands||[]).map((b,i)=>/^أستك/.test(b)?'Band '
  if(Array.isArray(d.plan)){const bm={},cu=[];d.plan.forEach(p=>{if(FAM[p.id])bm[p.id]=p.band;else if(d.custom&&d.custom[p.id])cu.push(Object.assign({ver:0},p))});
   const lv=Math.min(4,Math.max(1,d.level||1));d.level=lv;d.wk=buildWk(lv,bm);if(cu.length)d.wk[0].items.push(...cu);d.nx=0;d.ew=0}
  delete d.plan;if(!Array.isArray(d.wk)||!d.wk.length)d.wk=buildWk(d.level||1);
- d.nx=(d.nx|0)%d.wk.length;d.ew=(d.ew|0)%d.wk.length;d.v=2;return d}
+ d.nx=(d.nx|0)%d.wk.length;d.ew=(d.ew|0)%d.wk.length;d.cfg=Object.assign({voice:1,auto:1,pace:3,beep:1,wake:1,hands:1},d.cfg||{});d.v=2;return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.v)return migrate(Object.assign(def(),d))}catch(e){}return def()}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 const kcal=sec=>S.w>0?Math.round(MET*S.w*sec/3600):null;
@@ -503,6 +509,14 @@ function sett(){
   ${others.length?`<div class="row"><select id="addsel" aria-label="Exercise to add" style="flex:1 1 180px">${others.map(id=>`<option value="${id}">${esc(FAM[id]?LIB[FAM[id].v[0]].t+' ('+FAM[id].m.toLowerCase()+')':name(id))}</option>`).join('')}</select><button class="btn s" data-a="add">Add</button></div>`:''}
   <div class="row" style="margin-top:8px"><input id="cname" placeholder="Name of your own exercise" maxlength="40" style="flex:1 1 180px"><button class="btn s g" data-a="addc">Add your own</button></div>
   <button class="btn s x" data-a="rebuild" style="margin-top:14px">${ask==='rebuild'?'Tap again to reset all workouts':'Reset workouts to level '+S.level+' default'}</button>`;
+ const C=cfg(),tg=(k,t,d)=>`<button class="tgl${C[k]?' on':''}" data-a="cfg" data-v="${k}" role="switch" aria-checked="${C[k]?'true':'false'}"><span><b>${t}</b><small>${d}</small></span><i></i></button>`;
+ const coach=`${tg('voice','Voice coach','Says each move, counts reps, calls set done, rest and the next set. Works through headphones.')}
+  ${tg('auto','Count reps for me','Counts out loud at a steady pace and ends the set at your top rep number.')}
+  ${C.auto?`<p class="lab">Rep pace</p><div class="seg">${[2,3,4,5].map(n=>`<button data-a="cfg" data-v="pace" data-i="${n}" class="${C.pace===n?'on':''}">${n} s per rep</button>`).join('')}</div>`:''}
+  ${tg('hands','Start each exercise on its own','After 15 seconds on the setup screen, the first set starts without a tap.')}
+  ${tg('beep','Beeps','A short beep when rest or a warm-up move ends.')}
+  ${tg('wake','Keep the screen on','The screen stays lit during a workout.')}
+  <p class="note2">${wakeOK()?'This browser can keep the screen on.':'This browser can\u2019t keep the screen on by itself, so Tension uses a backup method. If the screen still dims, set a longer screen timeout in your phone settings.'} Keep the phone\u2019s volume up to hear the coach.</p>`;
  const bands=`<p class="note2" style="margin-top:0">Order them lightest to heaviest and name each by colour.</p><div class="bgrid">${S.bands.map((b,i)=>`<label><span>${i+1}</span><input data-f="bn" data-i="${i}" value="${esc(b)}" maxlength="24" aria-label="Band ${i+1} name"></label>`).join('')}</div>`;
  const prof=`<label class="fld">Body weight (kg) <input type="number" inputmode="decimal" min="30" max="250" data-f="w" value="${S.w||''}" style="width:6em"></label><p class="note2">Used only to estimate calories burned.</p>`;
  const data=`<p class="note2" style="margin-top:0">Your data lives on this phone. Copy a backup into a note, and paste it back here to restore.</p>
@@ -514,6 +528,7 @@ function sett(){
  ${sx('level','Level',`Level ${S.level}: ${L.n}`,level)}
  ${sx('sched','Schedule',`${days} · ${S.rest}s rest`,sched)}
  ${sx('wk','Workouts',`${S.wk.length} workouts`,wk)}
+ ${sx('coach','Coach and screen',`${cfg().voice?'Voice on':'Voice off'} · ${cfg().wake?'screen stays on':'screen can sleep'}`,coach)}
  ${sx('bands','Bands',`${S.bands.length} bands`,bands)}
  ${sx('prof','Profile',S.w?S.w+' kg':'Weight not set',prof)}
  ${sx('data','Data and backup','On this phone',data)}
@@ -554,7 +569,7 @@ function ses(){
   <h3>Each rep</h3><ol style="padding-inline-start:20px;margin:0">${e.s.map(x=>`<li>${x}</li>`).join('')}</ol>
   ${M?`<h3>Keep good form</h3><ul class="cues">${M.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   <p class="bad" style="margin-top:12px"><b>Avoid:</b> ${e.x}</p>
-  <button class="btn w" data-a="go" style="margin-top:14px">I'm set, start set ${it.sets.length+1}</button>
+  <button class="btn w" id="gob" data-a="go" style="margin-top:14px">I'm set, start set ${it.sets.length+1}</button>${cfg().hands&&!s.holdSetup?'<button class="btn s g w" data-a="hold" style="margin-top:6px">Wait, I need more time</button>':''}
   <button class="btn s g w" data-a="skip" style="margin-top:6px">Skip this exercise</button></div>`}
  else{const e=how(it.id),M=mot(it.id),done=it.sets.reduce((a,x)=>a+x.r,0);b=`<div class="shot">${motion(it.id,'sm')}<div class="lab"><div class="kick" style="margin:0">${e?e.m:'Your exercise'}</div><h2 style="margin:0">${esc(name(it.id))}</h2></div></div>
   <div class="row" style="justify-content:space-between;margin-top:12px"><span><b>Set ${it.sets.length+1} of ${it.n}</b> <span class="mut">· target ${it.lo}–${it.hi}</span></span>${bandSel(it.band,'sband',0)}</div>
@@ -562,7 +577,7 @@ function ses(){
   <p class="rsum" id="rsum">${repSum(it)}</p>
   ${it.sets.length?`<div class="chips">${it.sets.map((x,j)=>`<span class="chip ok">Set ${j+1}: ${x.r} · ${esc(S.bands[x.b]||'')}</span>`).join('')}</div>`:''}
   <button class="btn w" data-a="setdone">Complete set</button>
-  <p class="mut" style="font-size:13px;text-align:center;margin:6px 0 0">Not counting? It logs ${it.hi} reps.</p>
+  ${cfg().auto?`<div class="row" style="justify-content:center;margin-top:8px"><button class="btn s g" data-a="pause">${s.paused?'Resume counting':'Pause counting'}</button></div><p class="mut" style="font-size:13px;text-align:center;margin:6px 0 0">The coach counts one rep every ${cfg().pace} seconds and ends the set at ${it.hi}. Tap the circle to add a rep.</p>`:`<p class="mut" style="font-size:13px;text-align:center;margin:6px 0 0">Not counting? It logs ${it.hi} reps.</p>`}
   ${e?`<button class="btn s g w" data-a="guide" style="margin-top:6px">Show setup and steps again</button><details><summary>Form tips</summary>${M?`<ul class="cues" style="margin-bottom:8px">${M.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${e.d?`<p style="margin:4px 0 8px"><b>This version:</b> ${e.d}</p>`:''}<div class="note">${e.an}</div><ol style="padding-inline-start:20px">${e.s.map(x=>`<li>${x}</li>`).join('')}</ol><p class="bad"><b>Avoid:</b> ${e.x}</p></details>`:''}
   <button class="btn s g w" data-a="skip" style="margin-top:6px">Skip this exercise</button>`}
  return `<main class="wrap pl">${top}<div class="fade">${b}</div></main>`}
@@ -576,7 +591,7 @@ function ringH(end,len,id){const r=(end-Date.now())/1000,C=2*Math.PI*54;
  return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="#1c1c1c" stroke-width="8" fill="none"/><circle id="${id}c" cx="60" cy="60" r="54" stroke="#e10600" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.max(0,r)/len)}"/></svg><div class="num" id="${id}">${mmss(r)}</div></div>`}
 
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',guide:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-const APP_VER='5',APP_DATE='Dec 28, 2026';
+const APP_VER='6',APP_DATE='Dec 29, 2026';
 const WARM=[
  {n:'March in place',d:'Lift your knees toward hip height and swing your arms. Easy pace, breathe normally.'},
  {n:'Arm circles',d:'Arms out to the sides. Small circles forward, then backward, slowly getting bigger.'},
@@ -608,13 +623,43 @@ function chk(){const c=S.chk;
   <p class="mut" style="font-size:14px;margin:16px 0 8px">Or choose a level yourself</p>
   <div class="seg">${LEVELS.map((l,i)=>`<button data-a="chkset" data-v="${i+1}" class="${i+1===lv?'on':''}">${i+1}. ${l.n}</button>`).join('')}</div>
   <button class="btn s g w" data-a="chkback" style="margin-top:14px">Change my answers</button></main>`}
+const NOSLEEP='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMrbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlV0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHNbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABeG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAThzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArZHsBEAAADAAQAAAMACDxImSABAAVoy4PLIAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAApAAAAKQAAAABhzdHRzAAAAAAAAAAEAAAACAABAAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAACAAAAAQAAABxzdHN6AAAAAAAAAAAAAAACAAAChgAAAAoAAAAUc3RjbwAAAAAAAAABAAADWwAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAKYbWRhdAAAAnAGBf//bNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAOZYiEBb///w9FAAFPf4AAAAAGQZo4CvqA';
+const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth'];
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const cfg=()=>S.cfg||(S.cfg={voice:1,auto:1,pace:3,beep:1,wake:1,hands:1});
+let wl=null,nsv=null,cKey='',cMark={},cEntry=0;
+function say(t,cut){if(!cfg().voice)return;try{const sy=window.speechSynthesis;if(!sy)return;if(cut)sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1;sy.speak(u)}catch(e){}}
+function chime(){if(cfg().beep)beep();else{try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}}
+async function wakeOn(){if(!cfg().wake)return;
+ try{if('wakeLock' in navigator){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener&&wl.addEventListener('release',()=>{wl=null})}return}}catch(e){wl=null}
+ try{if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.muted=true;nsv.loop=true;nsv.src=NOSLEEP;nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0';document.body.appendChild(nsv)}nsv.play().catch(()=>{})}catch(e){}}
+function wakeOff(){try{wl&&wl.release()}catch(e){}wl=null;try{nsv&&nsv.pause()}catch(e){}}
+function syncWake(){if(S&&S.ses&&S.ses.phase!=='done'&&cfg().wake)wakeOn();else wakeOff()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wl=null;S&&syncWake()}});
+const wakeOK=()=>('wakeLock' in navigator);
+function coachKey(s){return s.phase+'|'+s.i+'|'+(s.items[s.i]?s.items[s.i].sets.length:0)+'|'+(s.warmI|0)}
+function coachEnter(s){const it=s.items[s.i],c=cfg();cMark={};cEntry=Date.now();
+ if(s.phase==='warm'){const k=s.warmI|0,W=WARM[k];say((k?'':'Warm-up. ')+W.n+'. '+W.d,1)}
+ else if(s.phase==='setup'){const e=how(it.id),M=mot(it.id),k=s.items.indexOf(it)+1;say(`Exercise ${k} of ${s.items.length}. ${name(it.id)}. ${e?e.an:''} ${it.n} sets of ${it.lo} to ${it.hi}.${c.hands?' Starting in fifteen seconds.':''}`,1)}
+ else if(s.phase==='ex'){const n=it.sets.length;say((n?`Let's start the ${ORD[n]||'next'} set. `:`Set one of ${NUMW[it.n]||it.n}. `)+'Ready. Go.',1);s.repStart=Date.now()+3200;s.lastAuto=0;s.paused=0}
+ else if(s.phase==='rest'){const p=s.lastIt,nx=s.items[s.i];let t;
+  if(p&&p!==nx)t=`${name(p.id)} done. Take a breath. Next up, ${name(nx.id)}.`;else t=`${(ORD[(nx.sets.length||1)-1]||'That')} set done. Take a breath. Rest ${Math.round(s.restLen||S.rest)} seconds.`;
+  say(t.charAt(0).toUpperCase()+t.slice(1),1)}
+ else if(s.phase==='done')say('Workout complete. Great job.',1)}
+function coachTick(s){const k=coachKey(s);if(k!==cKey){cKey=k;coachEnter(s)}
+ const c=cfg(),now=Date.now();
+ if(s.phase==='rest'){const r=Math.ceil((s.restEnd-now)/1000);if(r===10&&!cMark.t10&&(s.restLen||S.rest)>15){cMark.t10=1;say('Ten seconds.')}if(r>=1&&r<=3&&!cMark['c'+r]){cMark['c'+r]=1;say(NUMW[r]+'.')}}
+ if(s.phase==='setup'&&c.hands&&!s.holdSetup){const left=Math.ceil((cEntry+15000-now)/1000),b=document.getElementById('gob');if(b)b.textContent=left>0?`Starting in ${left}s · Start now`:'Start';if(left<=3&&left>=1&&!cMark['s'+left]){cMark['s'+left]=1;say(NUMW[left]+'.')}if(left<=0){act('go');return}}
+ if(s.phase==='ex'&&c.auto&&!s.paused&&s.repStart){const it=s.items[s.i],n=Math.max(0,Math.floor((now-s.repStart)/(c.pace*1000)));
+  if(n>(s.lastAuto|0)){s.count+=n-(s.lastAuto|0);s.lastAuto=n;repUI(it);say(s.count<=20?NUMW[s.count]:String(s.count));save();
+   if(s.count>=it.hi&&!cMark.fin){cMark.fin=1;setTimeout(()=>{if(S.ses===s&&s.phase==='ex'&&cMark.fin)act('setdone')},1400)}}}}
 function render(){
  const app=document.getElementById('app'),nav=document.getElementById('nav');
  if(S.ses){app.innerHTML=ses();nav.style.display='none'}
  else if(S.chk){app.innerHTML=chk();nav.style.display='none'}
  else{nav.style.display='';app.innerHTML=({home,guide,prog,set:sett}[S.tab]||home)();
   nav.innerHTML=[['home','Today'],['guide','Exercises'],['prog','Progress'],['set','Settings']].map(([k,v])=>`<button data-a="tab" data-v="${k}" class="${S.tab===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${v}</button>`).join('')}
- save();
+ syncWake();save();
 }
 
 function newSes(mode){const wi=S.nx%S.wk.length,w=S.wk[wi];
@@ -626,7 +671,7 @@ function nextEx(){const s=S.ses;while(s.i<s.items.length&&s.items[s.i].sets.leng
 function finish(){const s=S.ses,dur=Math.round((Date.now()-s.start)/1000),sets=s.items.reduce((a,x)=>a+x.sets.length,0);
  if(!sets){S.ses=null;return}
  S.log.push({d:ymd(new Date(s.start)),dur,lv:S.level,mode:s.mode,w:s.wn,it:s.items.filter(x=>x.sets.length).map(x=>({id:x.id,f:x.f,hi:x.hi,s:x.sets}))});
- S.log.sort((a,b)=>a.d<b.d?-1:1);if(s.mode==='full'&&s.wi!=null)S.nx=(s.wi+1)%S.wk.length;s.phase='done';s.sum={dur,sets}}
+ S.log.sort((a,b)=>a.d<b.d?-1:1);if(s.mode==='full'&&s.wi!=null)S.nx=(s.wi+1)%S.wk.length;s.phase='done';s.sum={dur,sets};say('Workout complete. Great job.',1)}
 function applyLv(v){const l=LEVELS[v-1];if(!l)return;const bm={},cu=[];
  allItems().forEach(p=>{if(FAM[p.id])bm[p.id]=p.band;else if(S.custom[p.id]&&!cu.some(c=>c.id===p.id))cu.push(Object.assign({},p,{sets:l.s[1],lo:l.lo,hi:l.hi}))});
  S.level=v;S.lvStart=Date.now();S.rest=l.rest;S.days=(DEFDAYS[l.days]||S.days).slice();S.wk=buildWk(v,bm);if(cu.length)S.wk[0].items.push(...cu);S.nx=0;S.ew=0}
@@ -639,7 +684,10 @@ function act(a,v,i){
   case 'tab':S.tab=v;window.scrollTo(0,0);break;
   case 'pick':S.nx=+v;break;
   case 'ew':S.ew=+v;openMove=-1;break;
-  case 'start':S.ses=newSes(v);window.scrollTo(0,0);break;
+  case 'start':S.ses=newSes(v);cKey='';try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}wakeOn();window.scrollTo(0,0);break;
+  case 'pause':if(s.paused){s.paused=0;s.repStart=Date.now()-(s.lastAuto|0)*cfg().pace*1000;say('Go.',1)}else{s.paused=1;say('Paused.',1)}break;
+  case 'hold':s.holdSetup=1;break;
+  case 'cfg':{const c=cfg();if(v==='pace')c.pace=+i;else c[v]=c[v]?0:1;if(v==='wake')syncWake();break}
   case 'warmskip':goEx();break;
   case 'warmnext':warmNext();window.scrollTo(0,0);break;
   case 'chk':S.chk={q:0,a:[]};window.scrollTo(0,0);break;
@@ -647,16 +695,16 @@ function act(a,v,i){
   case 'chkback':S.chk.q=Math.max(0,Math.min(S.chk.q,CHKQ.length)-1);break;
   case 'chkskip':S.ax=S.ax||{d:ymd(new Date()),skip:1};S.chk=null;break;
   case 'chkset':{const l=+v,a=S.chk.a.slice();if(l!==S.level)applyLv(l);S.ax={d:ymd(new Date()),a,sug:chkLevel(a),lv:l};S.chk=null;S.tab='home';window.scrollTo(0,0);break}
-  case 'go':s.phase='ex';window.scrollTo(0,0);break;
+  case 'go':s.phase='ex';s.holdSetup=0;window.scrollTo(0,0);break;
   case 'guide':s.phase='setup';window.scrollTo(0,0);break;
   case 'plus':case 'minus':{const it=s.items[s.i];s.count=a==='plus'?s.count+1:Math.max(0,s.count-1);repUI(it);if(a==='plus'&&(s.count===it.lo||s.count===it.hi)){try{navigator.vibrate&&navigator.vibrate(s.count===it.hi?[90,60,90]:60)}catch(x){}if(s.count===it.hi)beep()}save();return}
-  case 'setdone':{const it=s.items[s.i];it.sets.push({r:s.count||it.hi,b:it.band});s.count=0;
+  case 'setdone':{const it=s.items[s.i];cMark.fin=0;it.sets.push({r:s.count||it.hi,b:it.band});s.count=0;s.lastIt=it;s.repStart=0;
    if(!nextEx()){finish();break}s.phase='rest';s.restLen=S.rest;s.restEnd=Date.now()+S.rest*1000;window.scrollTo(0,0);break}
   case 'skip':s.items[s.i].n=s.items[s.i].sets.length;s.count=0;if(!nextEx()){finish();break}goEx();window.scrollTo(0,0);break;
   case 'rest15':s.restEnd+=15000;s.restLen=(s.restLen||S.rest)+15;break;
   case 'restskip':goEx();window.scrollTo(0,0);break;
   case 'end':if(!two('end'))return;finish();break;
-  case 'cancel':if(!two('cancel'))return;S.ses=null;break;
+  case 'cancel':if(!two('cancel'))return;S.ses=null;try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}break;
   case 'close':S.ses=null;S.tab='prog';window.scrollTo(0,0);break;
   case 'metric':S.metric=v;break;
   case 'logdel':if(!two('logdel'+v))return;S.log.splice(+v,1);break;
@@ -708,8 +756,9 @@ function tickRing(id,end,len){const r=(end-Date.now())/1000,el=document.getEleme
 setInterval(()=>{
  const s=S&&S.ses;if(!s||s.phase==='done')return;
  const tt=document.getElementById('tt');if(tt)tt.textContent=mmss((Date.now()-s.start)/1000);
- if(s.phase==='rest'&&tickRing('rt',s.restEnd,s.restLen||S.rest)<=0){goEx();beep();render()}
- if(s.phase==='warm'&&tickRing('wt',s.warmEnd,WSTEP)<=0){warmNext();beep();render()}
+ coachTick(s);if(!S.ses||S.ses.phase==='done')return;
+ if(s.phase==='rest'&&tickRing('rt',s.restEnd,s.restLen||S.rest)<=0){goEx();chime();render()}
+ if(s.phase==='warm'&&tickRing('wt',s.warmEnd,WSTEP)<=0){warmNext();chime();render()}
 },250);
 
 const h=window.claude&&window.claude.hot;
